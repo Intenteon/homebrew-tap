@@ -14,26 +14,30 @@
 set -euo pipefail
 
 refused=0
-refuse() { # refuse <code> <detail>; %q keeps a hostile file name from forming a workflow command.
+refuse()
+{ # refuse <code> <detail>; %q keeps a hostile file name from forming a workflow command.
   printf '::error::REFUSE %s: %q\n' "$1" "$2" >&2
   refused=1
 }
 
-usage() {
+usage()
+{
   echo "usage: tap-check.sh classify-paths < raw-diff | check-cask-json <file> | check-pragmas <file>..." >&2
   exit 2
 }
 
 # Lower-cased shapes of every allowlisted path. A path that is not allowlisted but matches one of
 # these is a case variant of a listed path (casks/x.rb, Casks/X.rb, README.MD).
-is_case_variant() {
+is_case_variant()
+{
   local p="${1,,}"
   [[ "${p}" =~ ^casks/[^/]+\.rb$ || "${p}" =~ ^formula/[^/]+\.rb$ || "${p}" == casks/.keep ||
     "${p}" == formula/.keep || "${p}" == readme.md || "${p}" =~ ^\.github/workflows/[^/]+\.yml$ ||
     "${p}" == scripts/tap-check.sh || "${p}" == scripts/check_cask_json.py || "${p}" == tests/run-fixtures.sh || "${p}" =~ ^tests/fixtures/ ]]
 }
 
-classify_paths() {
+classify_paths()
+{
   local meta='' path old new st gate=0 content=0
   local -a out=()
   # --raw -z record: ":<old mode> <new mode> <old sha> <new sha> <status>\0<path>\0".
@@ -58,7 +62,7 @@ classify_paths() {
         continue
         ;;
     esac
-    if [[ "${old}" = 120000 ]] || [[ "${new}" = 120000 ]]
+    if [[ "${old}" == 120000 ]] || [[ "${new}" == 120000 ]]
     then
       refuse symlink "${path}"
       continue
@@ -72,21 +76,21 @@ classify_paths() {
     if [[ "${path}" =~ ^Casks/([a-z0-9][a-z0-9@._+-]*)\.rb$ ]]
     then
       content=1
-      [[ "${st}" = D ]] || out+=("cask ${BASH_REMATCH[1]}") # D is a withdrawal: nothing to audit
+      [[ "${st}" == D ]] || out+=("cask ${BASH_REMATCH[1]}") # D is a withdrawal: nothing to audit
     elif [[ "${path}" =~ ^Formula/([a-z0-9][a-z0-9@._+-]*)\.rb$ ]]
     then
       content=1
-      [[ "${st}" = D ]] || out+=("formula ${BASH_REMATCH[1]}")
+      [[ "${st}" == D ]] || out+=("formula ${BASH_REMATCH[1]}")
     elif [[ "${path}" == Casks/.keep || "${path}" == Formula/.keep ]]
     then
       # Without Formula/ (or Casks/) brew reads the tap root as that directory, outside this audit.
-      [[ "${st}" = A ]] || refuse keep-file-change "${st} ${path}"
+      [[ "${st}" == A ]] || refuse keep-file-change "${st} ${path}"
     elif [[ "${path}" == README.md ]]
     then
       :
     elif [[ "${path}" =~ ^\.github/workflows/[^/]+\.yml$ || "${path}" == scripts/tap-check.sh ||
-            "${path}" == scripts/check_cask_json.py ||
-            "${path}" == tests/run-fixtures.sh || "${path}" =~ ^tests/fixtures/(paths|cask-json|pragmas)/[A-Za-z0-9._-]+$ ]]
+      "${path}" == scripts/check_cask_json.py ||
+      "${path}" == tests/run-fixtures.sh || "${path}" =~ ^tests/fixtures/(paths|cask-json|pragmas)/[A-Za-z0-9._-]+$ ]]
     then
       gate=1 # the check itself, its tests, or its fixtures
     elif is_case_variant "${path}"
@@ -108,7 +112,8 @@ classify_paths() {
   [[ "${#out[@]}" -eq 0 ]] || printf '%s\n' "${out[@]}"
 }
 
-check_cask_json() {
+check_cask_json()
+{
   [[ "$#" -eq 1 ]] || usage
   local findings
   findings="$(python3 -I "$(dirname "$0")/check_cask_json.py" "$1")" || {
@@ -123,7 +128,8 @@ check_cask_json() {
   [[ "${refused}" -eq 0 ]]
 }
 
-check_pragmas() {
+check_pragmas()
+{
   [[ "$#" -ge 1 ]] || usage
   local f rc
   for f in "$@"

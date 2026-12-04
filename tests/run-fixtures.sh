@@ -17,13 +17,15 @@ trap 'rm -rf "$work"' EXIT
 
 failures=0
 cases=0
-fail() {
+fail()
+{
   printf 'FAIL %s: %s\n' "$1" "$2"
   failures=$((failures + 1))
 }
 
 # check_case <name> <expect file> <exit code> <stdout file> <stderr file>
-check_case() {
+check_case()
+{
   local name="$1" expect="$2" rc="$3" out="$4" err="$5" want_rc="" want_refuse="" want_out="" has_out=0 line
   cases=$((cases + 1))
   while IFS= read -r line
@@ -46,7 +48,7 @@ check_case() {
     fail "${name}" "no exit= line in ${expect}"
     return
   }
-  [[ "${rc}" = "${want_rc}" ]] || {
+  [[ "${rc}" == "${want_rc}" ]] || {
     fail "${name}" "exit ${rc}, want ${want_rc}; stderr: $(tr '\n' ' ' <"${err}" || true)"
     return
   }
@@ -56,7 +58,7 @@ check_case() {
       fail "${name}" "no REFUSE ${want_refuse}; stderr: $(tr '\n' ' ' <"${err}" || true)"
       return
     }
-  elif [[ "${want_rc}" = 0 ]] && grep -Fq -- "REFUSE" "${err}"
+  elif [[ "${want_rc}" == 0 ]] && grep -Fq -- "REFUSE" "${err}"
   then
     fail "${name}" "accepted but printed a refusal: $(tr '\n' ' ' <"${err}" || true)"
     return
@@ -69,7 +71,8 @@ check_case() {
   printf 'ok   %s (exit %s%s)\n' "${name}" "${rc}" "${want_refuse:+, ${want_refuse}}"
 }
 
-run_fixtures() { # run_fixtures <checker>
+run_fixtures()
+{ # run_fixtures <checker>
   local chk="$1" f name rc
   for f in "${fx}"/paths/*.raw
   do
@@ -96,7 +99,8 @@ run_fixtures() { # run_fixtures <checker>
 }
 
 # The .raw fixtures are hand-written; this arm proves the parser reads what git really emits.
-run_live_git() { # run_live_git <checker>
+run_live_git()
+{ # run_live_git <checker>
   local chk="$1" repo="${work}/repo" rc
   local -a g=(git -C "${repo}" -c user.name=fixture -c user.email=fixture@invalid -c commit.gpgsign=false)
   git init -q "${repo}"

@@ -1,6 +1,6 @@
 cask "snipdash" do
-  version "1.5"
-  sha256 "1db4929f6c0ab7bff0d8abf34c7ea5ebe4e8bea35ec947736c1ecaac547a459c"
+  version "1.6"
+  sha256 "1102b5dc86d7d190fb659e1e7a78cc6bc35784239e59ec18b2d86392038ede5e"
 
   url "https://downloads.intenteon.com/snipdash/SnipDash-#{version}.zip"
   name "SnipDash"

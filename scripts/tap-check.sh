@@ -32,7 +32,8 @@ is_case_variant()
 {
   local p="${1,,}"
   [[ "${p}" =~ ^casks/[^/]+\.rb$ || "${p}" =~ ^formula/[^/]+\.rb$ || "${p}" == casks/.keep ||
-    "${p}" == formula/.keep || "${p}" == readme.md || "${p}" =~ ^\.github/workflows/[^/]+\.yml$ ||
+    "${p}" == formula/.keep || "${p}" == readme.md ||
+    "${p}" =~ ^\.nexus/requirements/req-homebrew-tap-[0-9]{3,}\.md$ || "${p}" =~ ^\.github/workflows/[^/]+\.yml$ ||
     "${p}" == scripts/tap-check.sh || "${p}" == scripts/check_cask_json.py || "${p}" == tests/run-fixtures.sh || "${p}" =~ ^tests/fixtures/ ]]
 }
 
@@ -85,9 +86,9 @@ classify_paths()
     then
       # Without Formula/ (or Casks/) brew reads the tap root as that directory, outside this audit.
       [[ "${st}" == A ]] || refuse keep-file-change "${st} ${path}"
-    elif [[ "${path}" == README.md ]]
+    elif [[ "${path}" == README.md || "${path}" =~ ^\.nexus/requirements/REQ-homebrew-tap-[0-9]{3,}\.md$ ]]
     then
-      :
+      : # text only: brew never loads it and no check reads it
     elif [[ "${path}" =~ ^\.github/workflows/[^/]+\.yml$ || "${path}" == scripts/tap-check.sh ||
       "${path}" == scripts/check_cask_json.py ||
       "${path}" == tests/run-fixtures.sh || "${path}" =~ ^tests/fixtures/(paths|cask-json|pragmas)/[A-Za-z0-9._-]+$ ]]

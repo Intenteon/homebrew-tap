@@ -30,7 +30,8 @@ usage()
 # these is a case variant of a listed path (casks/x.rb, Casks/X.rb, README.MD).
 is_case_variant()
 {
-  local p="${1,,}"
+  local p
+  p="$(printf '%s' "$1" | LC_ALL=C tr '[:upper:]' '[:lower:]')" # not ${1,,}: macOS ships bash 3.2
   [[ "${p}" =~ ^casks/[^/]+\.rb$ || "${p}" =~ ^formula/[^/]+\.rb$ || "${p}" == casks/.keep ||
     "${p}" == formula/.keep || "${p}" == readme.md ||
     "${p}" =~ ^\.nexus/requirements/req-homebrew-tap-[0-9]{3,}\.md$ || "${p}" =~ ^\.github/workflows/[^/]+\.yml$ ||
@@ -39,6 +40,7 @@ is_case_variant()
 
 classify_paths()
 {
+  local LC_ALL=C # in some UTF-8 locales [0-9] also matches characters such as a superscript two
   local meta='' path old new st gate=0 content=0
   local -a out=()
   # --raw -z record: ":<old mode> <new mode> <old sha> <new sha> <status>\0<path>\0".

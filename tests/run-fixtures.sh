@@ -28,7 +28,7 @@ check_case()
 {
   local name="$1" expect="$2" rc="$3" out="$4" err="$5" want_rc="" want_refuse="" want_out="" has_out=0 line
   cases=$((cases + 1))
-  while IFS= read -r line
+  while IFS= read -r line || [[ -n "${line}" ]] # a last line without a newline still counts
   do
     case "${line}" in
       exit=*) want_rc="${line#exit=}" ;;
@@ -74,12 +74,19 @@ check_case()
 run_fixtures()
 { # run_fixtures <checker>
   local chk="$1" f name rc
+  for f in "${fx}"/*/*.expect
+  do
+    name="${f%.expect}"
+    [[ -e "${name}.raw" || -e "${name}.json" || -e "${name}.cask.txt" ]] ||
+      fail "${name#"${fx}/"}" "a .expect file without its input"
+  done
   for f in "${fx}"/paths/*.raw
   do
     name="paths/$(basename "${f}" .raw)"
     tr '\n' '\0' <"${f}" >"${work}/in"
     rc=0
-    bash "${chk}" classify-paths <"${work}/in" >"${work}/out" 2>"${work}/err" || rc=$?
+    # en_US.UTF-8: there [0-9] matches superscript digits unless the checker sets its own locale.
+    LC_ALL=en_US.UTF-8 bash "${chk}" classify-paths <"${work}/in" >"${work}/out" 2>"${work}/err" || rc=$?
     check_case "${name}" "${f%.raw}.expect" "${rc}" "${work}/out" "${work}/err"
   done
   for f in "${fx}"/cask-json/*.json
@@ -135,6 +142,9 @@ fi
   exit 2
 }
 
+# shellcheck disable=SC2016 # the inner bash expands it
+LC_ALL=en_US.UTF-8 bash -c '[[ "$1" =~ ^[0-9]$ ]]' _ $'\xc2\xb2' 2>/dev/null ||
+  echo "note paths/requirement-superscript-number: [0-9] is already plain here, so it proves nothing on this system"
 run_fixtures "${root}/scripts/tap-check.sh"
 run_live_git "${root}/scripts/tap-check.sh"
 printf '%d cases, %d failures\n' "${cases}" "${failures}"

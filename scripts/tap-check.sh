@@ -30,14 +30,17 @@ usage()
 # these is a case variant of a listed path (casks/x.rb, Casks/X.rb, README.MD).
 is_case_variant()
 {
-  local p="${1,,}"
+  local p
+  p="$(printf '%s' "$1" | LC_ALL=C tr '[:upper:]' '[:lower:]')" # not ${1,,}: macOS ships bash 3.2
   [[ "${p}" =~ ^casks/[^/]+\.rb$ || "${p}" =~ ^formula/[^/]+\.rb$ || "${p}" == casks/.keep ||
-    "${p}" == formula/.keep || "${p}" == readme.md || "${p}" =~ ^\.github/workflows/[^/]+\.yml$ ||
+    "${p}" == formula/.keep || "${p}" == readme.md ||
+    "${p}" =~ ^\.nexus/requirements/req-homebrew-tap-[0-9]{3,}\.md$ || "${p}" =~ ^\.github/workflows/[^/]+\.yml$ ||
     "${p}" == scripts/tap-check.sh || "${p}" == scripts/check_cask_json.py || "${p}" == tests/run-fixtures.sh || "${p}" =~ ^tests/fixtures/ ]]
 }
 
 classify_paths()
 {
+  local LC_ALL=C # in some UTF-8 locales [0-9] also matches characters such as a superscript two
   local meta='' path old new st gate=0 content=0
   local -a out=()
   # --raw -z record: ":<old mode> <new mode> <old sha> <new sha> <status>\0<path>\0".
@@ -85,9 +88,9 @@ classify_paths()
     then
       # Without Formula/ (or Casks/) brew reads the tap root as that directory, outside this audit.
       [[ "${st}" == A ]] || refuse keep-file-change "${st} ${path}"
-    elif [[ "${path}" == README.md ]]
+    elif [[ "${path}" == README.md || "${path}" =~ ^\.nexus/requirements/REQ-homebrew-tap-[0-9]{3,}\.md$ ]]
     then
-      :
+      : # text only: brew never loads it and no check reads it
     elif [[ "${path}" =~ ^\.github/workflows/[^/]+\.yml$ || "${path}" == scripts/tap-check.sh ||
       "${path}" == scripts/check_cask_json.py ||
       "${path}" == tests/run-fixtures.sh || "${path}" =~ ^tests/fixtures/(paths|cask-json|pragmas)/[A-Za-z0-9._-]+$ ]]

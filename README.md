@@ -17,6 +17,7 @@ You can also skip `brew tap` and use the fully qualified name, for example
 |---|---|
 | `Casks/<token>.rb` | notarized Developer ID `.app` zips |
 | `Formula/<name>.rb` | CLIs |
+| `.nexus/requirements/REQ-homebrew-tap-<number>.md` | what this tap must do, one requirement per file |
 
 The layout is flat, with no letter shards. Every change arrives as a pull request: an app's release
 workflow opens one per release, and the owner opens withdrawals and onboarding. The `tap-ci` check
